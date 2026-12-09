@@ -1,0 +1,8 @@
+{
+  "name": "pitlab-groq-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Private server-side Groq strategy endpoint for PITLAB",
+  "scripts": {"start": "node server.js"},
+  "engines": {"node": ">=20"}
+}

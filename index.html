@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a0d12"><meta name="description" content="PITLAB — motorsport fuel strategy and Blender render time tools.">
+  <title>PITLAB — Race & Render Tools</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/blender-favicon.png">
+  <link rel="apple-touch-icon" href="./assets/blender-logo.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./config.js"></script>
+  <script defer src="./calculations.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#home" aria-label="PITLAB home" data-view="home">PIT<span>LAB</span></a><div class="tag">RACE TOOLS <i>/</i> STUDIO TOOLS</div></header>
+<main>
+  <section id="home" class="view active" aria-labelledby="hero-title">
+    <div class="eyebrow">YOUR QUICK CALCULATION HUB</div><h1 id="hero-title">Less guessing.<br><span>More doing.</span></h1>
+    <p class="lead">Yarış öncesi yakıt stratejini planla, Blender render süreni tahmin et ve AI strateji asistanından ikinci bir görüş al.</p>
+    <div class="cards">
+      <button class="hubcard" type="button" data-view="fuel"><span class="symbol">🏁</span><h2>Race Fuel Calculator</h2><p>Tur başı tüketim, depo kapasitesi, pit zorunluluğu ve güvenlik payıyla yakıt planı.</p><span class="pill">OPEN FUEL TOOL →</span></button>
+      <button class="hubcard" type="button" data-view="render"><span class="tool-logo"><img src="./assets/blender-logo.png" alt="Blender logo"></span><h2>Blender Render Time</h2><p>Kare başına render süresi ve toplam kare sayısından bitiş tahmini.</p><span class="pill">OPEN RENDER TOOL →</span></button>
+    </div>
+    <p class="home-foot">PITLAB IS AN INDEPENDENT TOOL — NOT AFFILIATED WITH BLENDER OR ANY RACING SERIES.</p>
+  </section>
+
+  <section id="fuel" class="view" aria-labelledby="fuel-title">
+    <button class="back" type="button" data-view="home">← Ana merkeze dön</button>
+    <div class="eyebrow">RACE STRATEGY / FUEL</div><h1 id="fuel-title" class="page-title">Yakıt planın hazır mı?</h1>
+    <p class="lead">Girdileri doldur; hesaplama otomatik güncellenir. Bilinmeyen değerleri boş bırakabilirsin.</p>
+    <div class="layout">
+      <section class="panel"><h2>Yarış bilgileri</h2><p class="sub">Yakıt tüketimini ve yarış formatını gir.</p>
+        <div class="grid">
+          <div class="field"><label for="burn">Tur başına tüketim (L)</label><input id="burn" type="text" inputmode="decimal" placeholder="Örn. 2.10" inputmode="decimal"></div>
+          <div class="field"><label for="tank">Maksimum depo (L)</label><input id="tank" type="text" inputmode="decimal" placeholder="Örn. 95.5" inputmode="decimal"></div>
+          <div class="field"><label for="mode">Yarış türü</label><select id="mode"><option value="laps">Tur sayısı</option><option value="time">Zaman bazlı</option></select></div>
+          <div class="field" id="raceLapsWrap"><label for="laps">Yarış uzunluğu (tur)</label><input id="laps" type="number" min="1" step="1" placeholder="Örn. 30" inputmode="numeric"></div>
+          <div class="field hidden" id="minutesWrap"><label for="minutes">Yarış süresi (dakika)</label><input id="minutes" type="number" min="1" step="1" placeholder="Örn. 60" inputmode="numeric"></div>
+          <div class="field full"><label>Ortalama tur süresi (dk / sn / ms)</label><div class="lap-time-fields">
+            <div><span class="time-unit">Dakika</span><input id="lapMinutes" type="number" min="0" step="1" placeholder="1" inputmode="numeric"></div>
+            <div><span class="time-unit">Saniye</span><input id="lapSeconds" type="number" min="0" max="59" step="1" placeholder="32" inputmode="decimal"></div>
+            <div><span class="time-unit">Milisaniye</span><input id="lapMilliseconds" type="number" min="0" max="999" step="1" placeholder="450" inputmode="numeric"></div>
+          </div><small class="time-hint">Tur sayısı modunda toplam yarış ve stint sürelerini hesaplar; zaman bazlı modda tahmini tur sayısını belirler.</small></div>
+          <div class="field"><label for="pitCount">Zorunlu pit-stop sayısı</label><input id="pitCount" type="number" min="0" step="1" placeholder="0" inputmode="numeric"></div>
+          <div class="field"><label for="safe">Ek güvenlik turu</label><input id="safe" type="number" min="0" step="1" placeholder="0" inputmode="numeric"></div>
+          <div class="field full"><label class="check"><input id="safelap" type="checkbox"> Güvenlik turunu yakıt hesabına ekle</label></div>
+          <div class="field full"><label class="check"><input id="formation" type="checkbox"> Formation lap var</label></div>
+          <div class="field hidden" id="formationWrap"><label for="formationFuel">Formation lap yakıtı (L)</label><input id="formationFuel" type="number" min="0" step="0.01" placeholder="Örn. 0,5" inputmode="decimal"></div>
+        </div>
+      </section>
+      <section class="panel result" aria-live="polite"><div class="eyebrow">CALCULATED FUEL</div><div class="big" id="fuelTotal">— <span class="unit">L gerekli</span></div>
+        <div class="stats">
+          <div class="stat"><small>Hesaplanan yarış turu</small><b id="totalLaps">—</b></div>
+          <div class="stat"><small>Gerekli pit-stop</small><b id="stopsOut">—</b></div>
+          <div class="stat"><small>Depo başına menzil</small><b id="range">—</b></div>
+          <div class="stat"><small>En yüksek stint yükü</small><b id="stint">—</b></div>
+          <div class="stat full"><small>Tahmini toplam yarış süresi</small><b id="raceTimeOut">—</b></div>
+        </div>
+        <div class="note" id="fuelAdvice">Sonuçları görmek için gerekli alanları doldur.</div>
+        <section class="stint-panel" id="stintPanel" hidden><h3>Stint stratejisi</h3><div id="stintSummary" class="stint-summary"></div><h3>Tur tur kalan yakıt</h3><div class="lap-table-wrap"><table class="lap-table"><thead><tr><th>Tur</th><th>Stint</th><th>Tur sonu yakıt</th></tr></thead><tbody id="lapFuelRows"></tbody></table></div><p class="table-hint">Bu tablo, her stint için gereken yakıtın tam yüklendiğini ve belirtilen tüketimin sabit kaldığını varsayar. Gerçek yarışta ölçüm farkları için güvenlik payı bırak.</p></section>
+        <div class="actions"><button class="secondary" id="copyFuel" type="button">Sonucu kopyala</button><button class="secondary" id="resetFuel" type="button">Sıfırla</button></div>
+        <button class="primary" id="askFuelAI" type="button">AI ile strateji analizi ↗</button>
+      </section>
+    </div>
+  </section>
+
+  <section id="render" class="view" aria-labelledby="render-title">
+    <button class="back" type="button" data-view="home">← Ana merkeze dön</button>
+    <div class="eyebrow">BLENDER / RENDER ESTIMATE</div><h1 id="render-title" class="page-title">Render ne zaman biter?</h1>
+    <p class="lead">Kare başına süreyi ve render edilecek toplam kare sayısını gir.</p>
+    <div class="layout">
+      <section class="panel"><div class="render-heading"><img src="./assets/blender-logo.png" alt="Blender" class="blender-inline"><div><h2>Render ayarları</h2><p class="sub">Blender frame aralığı ve ortalama kare süresi.</p></div></div>
+        <div class="grid">
+          <div class="field"><label for="frameTime">Kare başına süre</label><input id="frameTime" type="number" min="0.001" step="0.1" placeholder="Örn. 45" inputmode="decimal"></div>
+          <div class="field"><label for="timeUnit">Süre birimi</label><select id="timeUnit"><option value="sec">Saniye</option><option value="min">Dakika</option><option value="hour">Saat</option></select></div>
+          <div class="field"><label for="frameCount">Toplam kare sayısı</label><input id="frameCount" type="number" min="1" step="1" placeholder="Örn. 250" inputmode="numeric"></div>
+        </div>
+        <p class="tip">Tahmin, her karenin ortalama aynı sürede render edildiğini varsayar. Sistem yükü, samples ve sahne karmaşıklığı sonucu değiştirebilir.</p>
+      </section>
+      <section class="panel result" aria-live="polite"><div class="eyebrow">ESTIMATED COMPLETION</div><div class="big" id="renderTotal">—</div>
+        <div class="stats"><div class="stat"><small>Toplam kare</small><b id="renderFrames">—</b></div><div class="stat"><small>Toplam saniye</small><b id="renderSeconds">—</b></div></div>
+        <div class="note" id="renderAdvice">Tahmini süreyi görmek için tüm alanları doldur.</div>
+        <div class="actions"><button class="secondary" id="copyRender" type="button">Sonucu kopyala</button><button class="secondary" id="resetRender" type="button">Sıfırla</button></div>
+      </section>
+    </div>
+  </section>
+
+  <section id="assistant" class="view" aria-labelledby="ai-title">
+    <button class="back" type="button" data-view="fuel">← Yakıt planına dön</button>
+    <div class="eyebrow">GROQ AI / RACE ENGINEER</div><h1 id="ai-title" class="page-title">Stratejini konuşalım.</h1>
+    <p class="lead">Yakıt hesaplamanı bağlam olarak kullanıp pit stratejisi, stint dağılımı ve riskler hakkında öneri al.</p>
+    <section class="panel ai-panel"><div class="ai-head"><div><h2>Groq Strategy Assistant</h2><p class="sub">AI önerileri simülasyon/yarış kurallarının yerine geçmez.</p></div><span class="status-dot" id="apiStatus">API ayarı gerekli</span></div>
+      <label for="aiQuestion">Ek bilgi veya sorunun (isteğe bağlı)</label><textarea id="aiQuestion" rows="4" maxlength="2000" placeholder="Örn. lastiklerim yaklaşık 25 tur dayanıyor; mümkünse tek pit yapmak istiyorum."></textarea>
+      <div class="actions"><button class="secondary" id="backToFuel" type="button">Yakıt verisini düzenle</button><button class="primary ai-submit" id="runAI" type="button">Stratejiyi analiz et</button></div>
+      <div class="ai-output" id="aiOutput" aria-live="polite"><span class="muted">Analiz sonucu burada görünecek.</span></div>
+    </section>
+    <p class="tip">Güvenlik: Groq API anahtarı yalnızca backend ortam değişkeninde tutulur. Tarayıcıya veya GitHub Pages dosyalarına gönderilmez.</p>
+  </section>
+  <footer>PITLAB • PERSONAL RACE & RENDER TOOLS</footer>
+</main>
+</body></html>

@@ -1,0 +1,16 @@
+# Secrets
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Dependencies / local tooling
+node_modules/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
