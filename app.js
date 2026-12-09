@@ -149,7 +149,7 @@
     button.disabled=true;
     button.textContent='Analiz ediliyor…';
     output.setAttribute('aria-busy','true');
-    output.textContent='Groq yanıt hazırlıyor. Uzun yanıtlar otomatik olarak tamamlanır…';
+    output.textContent='PITLAB yarış mühendisi pit talimatlarını hazırlıyor…';
 
     try{
       const response=await fetch(`${base}/api/strategy`,{
@@ -162,7 +162,7 @@
 
       const answer=typeof payload.answer==='string'&&payload.answer.trim()
         ?payload.answer.trim()
-        :'Backend boş yanıt döndürdü.';
+        :'Yarış mühendisi boş yanıt döndürdü.';
       output.textContent=answer;
       if(payload.truncated===true){
         output.textContent+='\n\nNot: Groq yanıtı sağlayıcı sınırına ulaştı. Görünen metin alınabilen en uzun tamamlanmış yanıttır; daha kısa bir soru ile tekrar deneyebilirsin.';
