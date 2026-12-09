@@ -140,16 +140,41 @@
   $('askFuelAI').addEventListener('click',()=>{if(!fuelState){alert('Önce yakıt hesaplaması için gerekli alanları doldur.');return;}navigate('assistant');});
   $('backToFuel').addEventListener('click',()=>navigate('fuel'));
   $('runAI').addEventListener('click',async()=>{
-    const base=apiBase();if(!base){$('aiOutput').textContent='Groq bağlantısı henüz yapılandırılmadı. Backend’i ayrı bir servise deploy et ve config.js içindeki API_BASE_URL alanına backend adresini yaz. API anahtarını buraya veya frontend dosyalarına ekleme.';return;}
-    if(!fuelState){$('aiOutput').textContent='Önce yakıt hesaplayıcısında geçerli bir plan oluştur.';return;}
-    const button=$('runAI');button.disabled=true;button.textContent='Analiz ediliyor…';$('aiOutput').textContent='Groq yanıtı bekleniyor…';
+    const output=$('aiOutput');
+    const base=apiBase();
+    if(!base){output.textContent='Groq bağlantısı henüz yapılandırılmadı. config.js içindeki API_BASE_URL alanını Render backend adresinle doldur. API anahtarını buraya veya frontend dosyalarına ekleme.';return;}
+    if(!fuelState){output.textContent='Önce yakıt hesaplayıcısında geçerli bir plan oluştur.';return;}
+
+    const button=$('runAI');
+    button.disabled=true;
+    button.textContent='Analiz ediliyor…';
+    output.setAttribute('aria-busy','true');
+    output.textContent='Groq yanıt hazırlıyor. Uzun yanıtlar otomatik olarak tamamlanır…';
+
     try{
-      const response=await fetch(`${base}/api/strategy`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fuel:fuelState,question:$('aiQuestion').value.trim()})});
+      const response=await fetch(`${base}/api/strategy`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({fuel:fuelState,question:$('aiQuestion').value.trim()})
+      });
       const payload=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(payload.error||`Backend hatası (${response.status})`);
-      $('aiOutput').textContent=payload.answer||'Backend boş yanıt döndürdü.';
-    }catch(error){$('aiOutput').textContent=`Bağlantı/analiz hatası: ${error.message}\nBackend adresini, CORS ayarını ve sunucu loglarını kontrol et.`;}
-    finally{button.disabled=false;button.textContent='Stratejiyi analiz et';}
+
+      const answer=typeof payload.answer==='string'&&payload.answer.trim()
+        ?payload.answer.trim()
+        :'Backend boş yanıt döndürdü.';
+      output.textContent=answer;
+      if(payload.truncated===true){
+        output.textContent+='\n\nNot: Groq yanıtı sağlayıcı sınırına ulaştı. Görünen metin alınabilen en uzun tamamlanmış yanıttır; daha kısa bir soru ile tekrar deneyebilirsin.';
+      }
+      output.scrollIntoView({behavior:'smooth',block:'nearest'});
+    }catch(error){
+      output.textContent=`Bağlantı/analiz hatası: ${error.message}\nBackend adresini, CORS ayarını ve Render sunucu loglarını kontrol et.`;
+    }finally{
+      output.removeAttribute('aria-busy');
+      button.disabled=false;
+      button.textContent='Stratejiyi analiz et';
+    }
   });
   updateApiStatus();calculateFuel();calculateRender();
 })();

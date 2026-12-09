@@ -13,3 +13,9 @@
 .lap-table-wrap{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:10px}
 .lap-table{width:100%;border-collapse:collapse;font-size:.88rem}.lap-table th,.lap-table td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}
 .lap-table th{position:sticky;top:0;background:var(--panel);color:var(--muted);z-index:1}.lap-table td:last-child{font-variant-numeric:tabular-nums;font-weight:600}.table-hint{font-size:.78rem;color:var(--muted);line-height:1.5;margin-top:10px}
+
+/* AI responses are plain text and must never be clipped or line-clamped. */
+.ai-output{display:block;height:auto;max-height:none;min-height:90px;overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;line-clamp:unset;-webkit-line-clamp:unset}
+.ai-output[aria-busy="true"]{opacity:.85}
+
+.ai-output[aria-busy="true"]{opacity:.85}
